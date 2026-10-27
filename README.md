@@ -1,51 +1,95 @@
-# 📚 Udemy Course Insights
+# Udemy Course Insights
 
-> **Discover the real creation date of Udemy courses** - Make informed learning decisions by knowing when courses were originally created, not just when they were last updated.
+See the original creation date of a Udemy course alongside its latest update. The extension uses **WXT and React**, with Manifest V3 builds for Chrome, Firefox, and Edge.
 
-## ✨ Features
+![The packaged extension running on a labeled demonstration course](store-assets/screenshot-2.png)
 
-- 🔍 **Creation Date Display**: See the original creation date of any Udemy course directly on the course page
-- 🎯 **Informed Decisions**: Understand course age vs. last update date to choose the most relevant content
-- 🚀 **Seamless Integration**: Automatically displays creation dates on course pages without any manual action
-- 💎 **Beautiful UI**: Clean, modern interface that enhances your Udemy browsing experience
-- ⚡ **Lightweight**: Fast and efficient, built with Manifest V3 for optimal performance
+## Features
 
-## 🎯 Why This Matters
+- A distinct **Originally created** panel below the last-update metadata, with fallback placement and recovery when Udemy replaces page elements.
+- A compact, accessible popup sharing the page’s metadata snapshot.
+- Loading, unavailable, retry, timeout, and navigation handling. Publication and review dates are never substituted for creation dates.
+- Isolated panel styles and lifecycle cleanup when WXT reloads the content script.
+- Udemy-only website access in production. No broad tabs permission, analytics, persistent storage, account, or background worker.
 
-On the Udemy website, there is no information on the creation date of a course. Despite the fact that a course was last updated, its age and the fact that the update may have been minimal could mean that the course content is outdated or no longer relevant.
+Udemy must expose its course-record creation date for it to be displayed. That date may differ from its public launch date. Course age is context, not a measure of content quality.
 
-**Udemy Course Insights** solves this problem by displaying the real creation date of courses, helping you:
-- Make better purchasing decisions
-- Choose courses with the most up-to-date content
-- Understand the true age of course materials
-- Avoid outdated courses that may have received only minor updates
+## Develop
 
-## 🚀 Installation
+Requires Node.js 22 or newer; Node 24 is recommended.
 
-1. Clone this repository
-2. Open Chrome and navigate to `chrome://extensions/`
-3. Enable "Developer mode" in the top right
-4. Click "Load unpacked" and select this directory
-5. Visit any Udemy course page to see the creation date!
+```sh
+npm ci
+npm run dev
+npm run dev:firefox
+npm run dev:edge
+```
 
-## 📸 Screenshot
-![Course Insidght Screenshot](https://github.com/user-attachments/assets/9618dd65-2a8e-4367-81e5-b295ed177049)
+Run the development command for your browser. WXT provides automatic reload. To build without opening a browser:
 
-## 🛠️ Development
+```sh
+npm run build
+npm run build:firefox
+npm run build:edge
+npm run build:all
+```
 
-Built with:
-- Manifest V3 (latest Chrome extension standard)
-- React for the popup interface
-- Modern JavaScript (ES6+)
+Load `.output/chrome-mv3` in Chrome or `.output/edge-mv3` in Edge. For Firefox, use **about:debugging → This Firefox → Load Temporary Add-on** and select `.output/firefox-mv3/manifest.json`. Refresh existing course tabs after installation. See [loading instructions](HOW_TO_LOAD.md).
 
-## 📝 License
+Production and development output directories are separate. Never upload a development build; WXT may add permissions and code for its development server. The former Parcel `dist` directory is obsolete.
 
-MIT License - Feel free to use and modify as needed.
+## Project layout
 
-## 👤 Author
+| Path | Responsibility |
+| --- | --- |
+| `wxt.config.mjs` | WXT, React, browser-specific manifest settings, ZIP configuration |
+| `config/extension.mjs` | Shared name, description, hosts, course matches, Firefox identity |
+| `entrypoints/course.content.js` | Content script entrypoint and WXT lifecycle context |
+| `entrypoints/popup/` | Popup HTML and React mount |
+| `src/` | Course metadata, page panel, popup, and styles |
+| `public/icons/` | Packaged original icons |
+| `test/` | Unit tests, real installed-extension browser tests, archive validation |
 
-**Hootan Rocky**
+## Test
 
----
+```sh
+npx playwright install chromium firefox
+npm test
+```
 
-**Made with ❤️ for the Udemy learning community**
+The complete behavior suite runs against Chrome and Edge builds in Chromium. Page/content-script scenarios also run with the real add-on installed in actual Firefox through its local debugging protocol. No `browser.*` or `chrome.*` runtime APIs are mocked. Udemy requests use deterministic fixtures. Coverage includes placement recovery, navigation races, retries, popup states, injection safety, narrow layouts, keyboard access, reduced motion, and axe accessibility audits.
+
+Playwright’s Firefox binary explicitly excludes `moz-extension://` documents from automation. Native Firefox popup checks are therefore manual; release checks prove its shared application JavaScript/CSS is byte-identical to the Chromium-tested bundles. This limitation is explicit in the project configuration, rather than counting simulated Firefox popup tests as native coverage.
+
+Unit tests cover metadata parsing and date handling. Release tests validate each generated ZIP, permissions, manifest differences, source exclusions, and listing consistency. Firefox lint fails on errors or unexpected warnings; React DOM’s two framework-internal HTML setter warnings are documented and retained in its report.
+
+Set `PLAYWRIGHT_EXECUTABLE_PATH` for an alternative Chromium or `PLAYWRIGHT_FIREFOX_EXECUTABLE_PATH` for a compatible Playwright Firefox binary. Cached builds are detected automatically. `HEADED=1` opens visible test browsers when desired. See [test details](test/README.md).
+
+## Package for the stores
+
+```sh
+npm run package
+npm run verify:sources
+npm run screenshots
+npm run verify:assets
+npm run package:store
+```
+
+WXT creates browser archives and a Firefox review source archive in `.output/`; `npm run package` collects them in `artifacts/`:
+
+- `udemy-course-insights-2.2.0-chrome.zip`
+- `udemy-course-insights-2.2.0-firefox.zip`
+- `udemy-course-insights-2.2.0-edge.zip`
+- `udemy-course-insights-2.2.0-sources.zip`
+
+`dist.zip` remains a copy of the Chrome archive for existing publishing workflows. `extension-store-kit-2.2.0.zip` bundles the release packages, review sources, images, listing copy, and privacy documents. See [publishing instructions](PUBLISHING.md).
+
+The source archive uses an explicit allowlist, excluding local environment files, screenshots, editor settings, test output, and unrelated files. `verify:sources` installs and rebuilds that archive in a fresh temporary directory, then compares every Firefox output file with the original build.
+
+Screenshots capture the actual packaged extension on a visibly labeled demonstration course with sample dates. Screenshot 2 combines real page and popup captures. Live Udemy encountered timeouts or access verification here; provenance and raw images are retained. Set `LIVE_COURSE_URL` to attempt a different live page. Inline browser text does not change Udemy’s public SEO; discoverability relies on the store listing.
+
+## Privacy and support
+
+Metadata requests go directly to the current Udemy origin using normal same-origin credentials. No developer server, tracking, or persistent storage is used. Read the [privacy policy](PRIVACY_POLICY.md).
+
+[Report an issue](https://github.com/houtanrocky/chrome-extenstion-udemy-helper/issues) · Created by Hootan Rocky. Independent project; not affiliated with or endorsed by Udemy.

@@ -1,92 +1,42 @@
-# Chrome Web Store - Privacy Practices Justifications
+# Store privacy answers — version 2.2.0
 
-## 1. Host Permission Justification (https://*.udemy.com/*)
+These answers describe the current code. Review the dashboard questions as presented when submitting. Do not certify unreviewed declarations automatically.
 
-**Justification:**
-This extension requires access to Udemy.com domains to fetch course creation date information from Udemy's public API. The extension only accesses course metadata (specifically the creation date) from the Udemy API endpoint (https://www.udemy.com/api-2.0/courses) when users visit Udemy course pages. This permission is essential for the extension's core functionality of displaying real creation dates on course pages. The extension does not access any other websites or domains, and does not collect or transmit any personal user data.
+## Single purpose
 
-## 2. Remote Code Justification
+Display the creation date reported in Udemy course metadata alongside its last update, directly on course pages and in a popup, to help learners understand course age.
 
-**Justification:**
-This extension does not use remote code execution. All code is bundled locally within the extension package. The extension only makes API calls to Udemy's public API endpoints to fetch course metadata (creation dates), which is standard data fetching and does not constitute remote code execution. All JavaScript code runs locally in the user's browser as part of the extension package.
+## Host permission justification
 
-## 3. Tabs Permission Justification
+The extension needs `https://*.udemy.com/*` to read the current Udemy course URL and course metadata, insert the creation-date panel on `/course/` pages, and fetch creation/update fields directly from that Udemy origin. It has no website access outside Udemy. Page information is processed locally and is not uploaded to the developer.
 
-**Justification:**
-The extension requires the "tabs" permission to read the URL of the currently active tab. This is necessary to:
-- Detect when the user is viewing a Udemy course page
-- Extract the course ID from the URL
-- Display the appropriate course information in the extension popup
-- Only activate on Udemy course pages (https://*.udemy.com/course/*)
+## Other permissions
 
-The extension does not modify tabs, create new tabs, or access tab content beyond reading the URL. It only uses this permission to identify the current page and provide relevant course information.
+Production builds have no `tabs`, storage, scripting, activeTab, or history permission. WXT’s cross-browser `browser.tabs.query` can expose the selected Udemy URL under the existing Udemy host permission; the popup uses extension messaging to share the page’s course snapshot. The optional refresh button reloads that course tab at the user’s request. WXT development builds may request extra permissions for live reload; do not submit development builds.
 
-## 4. Single Purpose Description
+Firefox additionally declares `browser_specific_settings.gecko.data_collection_permissions.required: ["none"]`, reflecting no developer collection or tracking. Direct Udemy requests are part of the course information feature and are disclosed in the policy. Preserve the Gecko ID when publishing future Firefox updates.
 
-**Single Purpose:**
-This extension has a single, focused purpose: to display the real creation date of Udemy courses directly on course pages. The extension automatically detects Udemy course pages and shows the original creation date (not just the last update date) to help users make informed learning decisions. All features serve this single purpose:
-- Content script that displays creation dates on course pages
-- Popup interface that shows course creation date information
-- API calls to fetch course metadata from Udemy
+## Remote code
 
-The extension does not perform any other functions beyond displaying course creation dates.
+No remotely hosted code. All executable JavaScript, CSS, and React code is bundled in the ZIP. Udemy requests retrieve JSON metadata only. No eval, remote scripts, analytics scripts, or dynamic code downloads.
 
-## 5. Data Usage Certification
+## Data handling
 
-**Data Usage Compliance:**
+The developer collects no user data through the extension. Course URLs, identifiers, titles, and dates are processed in browser memory to provide the feature. No persistent storage, analytics, profiling, advertising, sales, or transfer to developer servers. Udemy receives normal same-origin metadata requests, which may include existing session cookies. The extension does not extract credentials or cookies. Voluntarily opening GitHub support/privacy links or Udemy browsing links is separate website activity.
 
-I certify that this extension's data usage complies with Chrome Web Store Developer Program Policies:
+For dashboard questions about data collection, select the answers consistent with no developer collection and local feature processing. The publicly accessible privacy policy must disclose both local access and direct requests to Udemy; see [PRIVACY_POLICY.md](PRIVACY_POLICY.md).
 
-**Data Collection:**
-- This extension does NOT collect, store, or transmit any personal user data
-- No user accounts, login credentials, or personal information is accessed
-- No browsing history or behavior is tracked
-- No analytics or telemetry data is collected
+## Reviewer instructions
 
-**Data Access:**
-- The extension only accesses publicly available course metadata (creation dates) from Udemy's API
-- Only course IDs and creation dates are fetched - no user-specific data
-- All API calls are made directly from the user's browser to Udemy's servers
-- No data is sent to third-party servers or services
+1. Install the submitted ZIP. No extension account or subscription is required.
+2. Open an accessible Udemy course landing page and refresh it if it was open before installation.
+3. Look below the course’s last-update information for “Originally created.” If metadata placement is missing, the panel uses the heading or main content area.
+4. Open the extension popup to see the same course’s dates.
+5. If Udemy blocks metadata access, the panel displays “Not available” and offers a retry. Missing dates are intentionally not guessed.
+6. On other websites the popup explains how to open a course. The extension does not insert content there.
 
-**Data Storage:**
-- No data is stored locally or remotely
-- No cookies or local storage is used for tracking
-- All data fetching happens in real-time and is not persisted
+## Public policy publication
 
-**User Privacy:**
-- The extension operates entirely locally in the user's browser
-- No external servers or services are used
-- No user identification or tracking mechanisms are implemented
-- Users can disable or uninstall the extension at any time
+Publish the updated policy before submitting version 2.2.0. The proposed URL is `https://github.com/houtanrocky/chrome-extenstion-udemy-helper/blob/master/PRIVACY_POLICY.md`, and the accessible HTML version is `privacy-policy.html` if hosted. The updated local files are not made public by building or packaging.
 
-**Compliance:**
-- Complies with Chrome Web Store User Data Privacy policy
-- Complies with Google's Developer Program Policies
-- No sensitive or restricted data is accessed
-- All permissions are used only for the stated single purpose
-
----
-
-## Quick Copy-Paste Versions
-
-### Host Permission (for Privacy Practices tab):
-```
-This extension requires access to Udemy.com domains to fetch course creation date information from Udemy's public API. The extension only accesses course metadata (creation dates) from the Udemy API when users visit Udemy course pages. This is essential for displaying real creation dates on course pages. The extension does not access any other websites and does not collect or transmit any personal user data.
-```
-
-### Remote Code (for Privacy Practices tab):
-```
-This extension does not use remote code execution. All code is bundled locally within the extension package. The extension only makes API calls to Udemy's public API to fetch course metadata (creation dates), which is standard data fetching and does not constitute remote code execution. All JavaScript code runs locally in the user's browser.
-```
-
-### Tabs Permission (for Privacy Practices tab):
-```
-The extension requires the "tabs" permission to read the URL of the currently active tab. This is necessary to detect when the user is viewing a Udemy course page, extract the course ID from the URL, and display the appropriate course information in the extension popup. The extension does not modify tabs, create new tabs, or access tab content beyond reading the URL.
-```
-
-### Single Purpose (for Privacy Practices tab):
-```
-This extension has a single, focused purpose: to display the real creation date of Udemy courses directly on course pages. The extension automatically detects Udemy course pages and shows the original creation date to help users make informed learning decisions. All features serve this single purpose - displaying course creation dates.
-```
-
+References: [Chrome Web Store user data policy](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq), [permission minimization](https://developer.chrome.com/docs/webstore/program-policies/permissions).

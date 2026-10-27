@@ -1,49 +1,56 @@
-# Chrome Web Store Assets - Screenshot Guide
+# Store submission kit
 
-## How to Screenshot These HTML Files
+The PNGs are finished upload assets. HTML mockups and drawn fake screenshots have been replaced. Review [listing.json](listing.json) and [the description](../CHROME_STORE_DESCRIPTION.md) for dashboard text.
 
-1. **Open the HTML file in Chrome**
-   - Double-click the HTML file, or
-   - Right-click → Open with → Google Chrome
+| Asset | Dimensions | Purpose |
+| --- | --- | --- |
+| `store-icon.png` | 128 × 128 | Store icon; original clock mark with transparent padding |
+| `small-promo-tile.png` | 440 × 280 | Required small promotional image |
+| `marquee-promo-tile.png` | 1400 × 560 | Optional marquee promotional image |
+| `screenshot-2.png` | 1280 × 800 | Recommended first image: course panel and popup |
+| `screenshot-1.png` | 1280 × 800 | Course page creation-date panel |
+| `screenshot-3.png` | 1280 × 800 | Light layout and fallback placement |
 
-2. **Open Chrome DevTools**
-   - Press `F12` or `Ctrl+Shift+I` (Windows/Linux) / `Cmd+Option+I` (Mac)
-   - Or right-click → Inspect
+Promo and screenshot PNGs are opaque, with full-size canvases. SVG sources are included for promotional artwork and the icon. Do not upload raw diagnostic images or SVG files as store screenshots.
 
-3. **Set Device Dimensions**
-   - Click the device toolbar icon (or press `Ctrl+Shift+M`)
-   - Enter the exact dimensions:
-     - **Store Icon**: 128 x 128
-     - **Small Promo Tile**: 440 x 280
-     - **Marquee Promo Tile**: 1400 x 560
-     - **Screenshot 1**: 1280 x 800
-     - **Screenshot 2**: 1280 x 800
-     - **Screenshot 3**: 640 x 400
+## Screenshot authenticity
 
-4. **Take Screenshot**
-   - Press `Ctrl+Shift+P` (Windows/Linux) / `Cmd+Shift+P` (Mac)
-   - Type "screenshot" and select:
-     - **"Capture screenshot"** - for full page
-     - **"Capture node screenshot"** - for selected element
-   - Or use the three-dot menu → More tools → Screenshot
+All extension UI in the screenshots comes from the **actual built extension loaded in Chromium**, using actual Chrome extension messaging. The surrounding page is a visibly labeled demonstration course with sample metadata, served at an intercepted Udemy URL. It is not a live Udemy course or a reconstruction of the extension UI.
 
-5. **Save the Screenshot**
-   - The screenshot will be saved to your Downloads folder
-   - Rename it appropriately (e.g., `small-promo-tile.png`)
+Screenshot 2 composites the real page capture with an unscaled capture of the real popup. `raw/popup.png` preserves the original popup. `raw/narrow-layout.png` shows narrow layout verification. `capture-provenance.json` records the version, browser, source, and live capture attempt. Udemy returned timeouts or security verification rather than a course; the latest diagnostic screenshot is retained in `raw/live-attempt.png`.
 
-## Files Included
+## Reproduce
 
-- `store-icon.html` - 128x128 store icon
-- `small-promo-tile.html` - 440x280 promo tile
-- `marquee-promo-tile.html` - 1400x560 marquee tile
-- `screenshot-1.html` - 1280x800 main course page view
-- `screenshot-2.html` - 1280x800 extension popup view
-- `screenshot-3.html` - 640x400 mobile/compact view
+```sh
+npm run generate-icons
+npm run generate-store-assets
+npm run build
+npm run screenshots
+npm run verify:assets
+npm run package
+npm run verify:sources
+npm run package:store
+```
 
-## Tips
+`npm run screenshots` tries an unmodified live Udemy page first, then captures deterministic demonstration pages. Set `LIVE_COURSE_URL` to try a different publicly accessible course. If available, a live page capture is saved separately to `raw/live-course.png`; dates are never invented for a live page.
 
-- Make sure the browser zoom is at 100% (not zoomed in/out)
-- Use the exact dimensions specified above
-- Screenshots should be saved as PNG format
-- Ensure the page is fully loaded before taking the screenshot
+`artifacts/extension-store-kit-2.2.0.zip` bundles WXT’s Chrome, Firefox, and Edge ZIPs, Firefox review sources, upload images, listing text, privacy files, and capture provenance. Upload the browser ZIP inside it to the relevant store. See [PUBLISHING.md](../PUBLISHING.md) for store-specific instructions.
 
+## Submit
+
+1. Run `npm test`, `npm run verify:assets`, and `npm run package`.
+2. Publish the updated public privacy policy and support documentation from this repository. Check that the public URLs in `listing.json` show the updated files. Local edits are not public until published.
+3. Upload `artifacts/udemy-course-insights-2.2.0-chrome.zip` (also saved as `dist.zip`) to the existing Chrome store item. Firefox and Edge use the browser-specific ZIPs listed in `PUBLISHING.md`.
+4. Copy the name, summary, and detailed description into the dashboard. Use the available learning/education category and English as the language. Set website, support, and privacy URLs from `listing.json`.
+5. Upload the icon, small promo, optional marquee, and the three screenshots in the order above. The demonstration disclosure is included in the description.
+6. Complete the privacy answers using [PRIVACY_PRACTICES.md](../PRIVACY_PRACTICES.md). No broad tabs permission or remote code is used. Review any dashboard certifications before selecting them.
+7. Paste reviewer instructions from that file. Verify on an accessible live course before submission because this environment could not reach Udemy.
+8. Review and submit through the publisher account. This task prepares assets and a ZIP; it does not publish the extension.
+
+Developer contact email, account identity, distribution choices, and legal/trader declarations must come from the publisher account; no personal details are fabricated in this kit.
+
+## Discoverability
+
+The summary and description explain course creation dates, course age, and last updates in natural language. Keep the listing focused and accurate. Provide working support/privacy links and screenshots matching the release. Do not add repetitive keyword lists or promise rankings. Inserting text into a browser page does not change Udemy’s public SEO.
+
+Requirements checked against Google’s [image specifications](https://developer.chrome.com/docs/webstore/images) and [listing recommendations](https://developer.chrome.com/docs/webstore/best-listing) on October 18, 2026.

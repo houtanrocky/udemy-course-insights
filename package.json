@@ -1,17 +1,47 @@
 {
+  "name": "udemy-course-insights",
+  "version": "2.2.0",
+  "private": true,
+  "engines": {
+    "node": ">=22",
+    "browsers": ["Chrome >= 120", "Firefox >= 140"]
+  },
   "scripts": {
-    "start": "parcel watch manifest.json --host localhost --config @parcel/config-webextension --public-url ./",
-    "build": "parcel build manifest.json --config @parcel/config-webextension --public-url ./",
+    "start": "wxt",
+    "dev": "wxt",
+    "dev:firefox": "wxt -b firefox",
+    "dev:edge": "wxt -b edge",
+    "postinstall": "wxt prepare",
+    "build": "wxt build",
+    "build:firefox": "wxt build -b firefox",
+    "build:edge": "wxt build -b edge",
+    "build:all": "npm run build && npm run build:firefox && npm run build:edge",
+    "zip": "wxt zip",
+    "zip:firefox": "wxt zip -b firefox",
+    "zip:edge": "wxt zip -b edge",
     "generate-icons": "node generate-icons.js",
-    "generate-store-assets": "node generate-store-assets.js"
+    "generate-store-assets": "node generate-store-assets.js",
+    "test:unit": "node --test test/unit/*.test.mjs",
+    "test:e2e": "playwright test",
+    "test": "npm run test:unit && npm run build:all && npm run test:e2e && npm run package && npm run test:release && npm run lint:firefox",
+    "test:release": "node --test test/release/*.test.mjs",
+    "lint:firefox": "node scripts/lint-firefox.mjs",
+    "screenshots": "node scripts/capture-screenshots.mjs",
+    "package": "npm run zip && npm run zip:firefox && npm run zip:edge && node scripts/package.mjs",
+    "package:store": "npm run verify:assets && node scripts/package-store.mjs",
+    "verify:assets": "node scripts/verify-assets.mjs",
+    "verify:sources": "node scripts/verify-sources.mjs"
   },
   "devDependencies": {
-    "@parcel/config-webextension": "^2.12.0",
-    "process": "^0.11.10",
-    "sharp": "^0.34.5"
+    "@axe-core/playwright": "^4.14.0",
+    "@playwright/test": "^1.64.1",
+    "@wxt-dev/module-react": "^1.2.2",
+    "fflate": "^0.8.3",
+    "sharp": "^0.35.5",
+    "web-ext": "^10.8.0",
+    "wxt": "^0.21.4"
   },
   "dependencies": {
-    "parcel": "^2.12.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0"
   }

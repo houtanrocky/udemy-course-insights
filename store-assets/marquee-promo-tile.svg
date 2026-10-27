@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="560" viewBox="0 0 1400 560">
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#35205d"/><stop offset="1" stop-color="#6840c6"/></linearGradient></defs>
+  <rect width="1400" height="560" fill="url(#bg)"/>
+  <circle cx="1288" cy="78.4" r="476" fill="none" stroke="#ffffff" stroke-opacity=".06" stroke-width="1"/>
+  <circle cx="1288" cy="78.4" r="352.8" fill="none" stroke="#ffffff" stroke-opacity=".08" stroke-width="1"/>
+  <g transform="translate(62 72) scale(1)"><circle cx="64" cy="64" r="29" fill="none" stroke="#fff" stroke-width="7"/><path d="M64 45v20l14 8" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="91" cy="36" r="8" fill="#c9f3c3"/></g>
+  <g fill="#fff" font-family="Segoe UI,Arial,sans-serif">
+    <text x="90" y="250" font-size="19" letter-spacing="2" fill="#d7c7f7">UDEMY COURSE INSIGHTS</text>
+    <text x="86" y="325" font-size="64" font-weight="700" letter-spacing="-1">Every course</text>
+    <text x="86" y="398" font-size="64" font-weight="700" letter-spacing="-1">has a beginning.</text>
+    <text x="90" y="460" font-size="23" fill="#ded2f4">Find its original creation date.</text>
+  </g>
+  <g transform="translate(895 130)"><rect width="360" height="310" rx="24" fill="#f8f5ff"/><text x="30" y="55" font-family="Segoe UI,Arial" font-size="12" letter-spacing="2" fill="#6b499a">COURSE TIMELINE</text><path d="M35 105v124" stroke="#d5c7eb" stroke-width="2"/><circle cx="35" cy="105" r="7" fill="#6840c6"/><circle cx="35" cy="229" r="6" fill="#f8f5ff" stroke="#a48dce" stroke-width="3"/><text x="58" y="110" font-family="Segoe UI,Arial" font-size="23" font-weight="650" fill="#5730a2">Originally created</text><rect x="58" y="132" width="205" height="13" rx="6" fill="#b59bdc"/><text x="58" y="234" font-family="Segoe UI,Arial" font-size="21" fill="#736384">Last updated</text><rect x="58" y="254" width="160" height="10" rx="5" fill="#d8cce9"/></g>
+  </svg>

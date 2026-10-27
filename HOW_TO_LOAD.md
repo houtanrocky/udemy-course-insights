@@ -1,39 +1,19 @@
-# How to Load the Extension
+# Load the WXT extension locally
 
-## ⚠️ IMPORTANT: Always load from the `dist` folder!
+1. Install Node.js 22 or newer and run `npm ci`.
+2. Run `npm run build:all`, or build just your browser using a command below.
+3. Load the generated output for your browser:
 
-The extension **MUST** be loaded from the `dist` folder after building. The `src` folder contains source files that need to be compiled.
+| Browser | Build | Load |
+| --- | --- | --- |
+| Chrome | `npm run build` | `chrome://extensions` → Developer mode → Load unpacked → `.output/chrome-mv3` |
+| Edge | `npm run build:edge` | `edge://extensions` → Developer mode → Load unpacked → `.output/edge-mv3` |
+| Firefox | `npm run build:firefox` | `about:debugging` → This Firefox → Load Temporary Add-on → `.output/firefox-mv3/manifest.json` |
 
-## Steps:
+Refresh an accessible Udemy course page and look for **Originally created** below the last-update details. Click the extension icon for the popup. Missing metadata is shown as **Not available**; it is never guessed.
 
-1. **Build the extension first:**
-   ```bash
-   yarn build
-   ```
+For development with automatic reload, use `npm run dev`, `npm run dev:firefox`, or `npm run dev:edge`. WXT opens the development browser. Production builds require Chrome/Edge 120+ or Firefox desktop 140+.
 
-2. **Open Chrome Extensions:**
-   - Go to `chrome://extensions/`
-   - Enable "Developer mode" (top right toggle)
+Unload the old Parcel extension before loading the WXT output. The old `dist` folder is obsolete and can contain stale code. After a manual production rebuild, reload the extension and refresh course tabs.
 
-3. **Load the extension:**
-   - Click "Load unpacked"
-   - Navigate to: `C:\Repos\chrome-extenstion-udemy-helper\dist`
-   - Select the `dist` folder (NOT the root folder or src folder)
-
-4. **Verify:**
-   - The extension should appear in your extensions list
-   - Click the extension icon to test the popup
-
-## Development Workflow:
-
-1. Make changes to files in `src/`
-2. Run `yarn build` to compile
-3. Reload the extension in Chrome (click the reload button on the extension card)
-4. Test your changes
-
-## Troubleshooting:
-
-- **Error: "Failed to load module script"** → You're loading from the wrong folder. Make sure you select the `dist` folder.
-- **Extension not working** → Make sure you ran `yarn build` first
-- **Changes not appearing** → Reload the extension after rebuilding
-
+Run `npm test` for all automated checks. `npm run package` creates store packages in `artifacts/`; Firefox also needs the source archive for review. See [PUBLISHING.md](PUBLISHING.md).
