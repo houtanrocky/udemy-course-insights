@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy policy | Udemy Course Insights</title>
+  <meta name="description" content="Read the Udemy Course Insights privacy policy, including what the browser extension reads, how it stores course comparisons, and how to remove saved data.">
+  <link rel="canonical" href="https://houtan-rocky.github.io/chrome-extenstion-udemy-helper/privacy-policy.html">
+  <link rel="icon" href="assets/icon.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Udemy Course Insights">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Privacy policy for Udemy Course Insights">
+  <meta property="og:description" content="See which course details the extension handles and how to manage your comparison list.">
+  <meta property="og:url" content="https://houtan-rocky.github.io/chrome-extenstion-udemy-helper/privacy-policy.html">
+  <meta property="og:image" content="https://houtan-rocky.github.io/chrome-extenstion-udemy-helper/assets/icon.png">
+  <meta property="og:image:alt" content="Udemy Course Insights calendar and play button icon">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Privacy policy for Udemy Course Insights">
+  <meta name="twitter:description" content="See which course details the extension handles and how to manage your comparison list.">
+  <meta name="twitter:image" content="https://houtan-rocky.github.io/chrome-extenstion-udemy-helper/assets/icon.png">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./"><img src="assets/icon.png" width="36" height="36" alt="">Udemy Course Insights</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="./">Overview</a>
+        <a href="docs/">Docs</a>
+        <a href="privacy-policy.html" aria-current="page">Privacy</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap doc-page">
+    <header class="doc-lead">
+      <h1>Privacy policy</h1>
+      <p>Updated <time datetime="2026-11-27">November 27, 2026</time>. Applies to version 2.3.1 on Chrome, Firefox, and Edge.</p>
+    </header>
+    <article class="document">
+      <p>Udemy Course Insights displays course creation and update dates and lets you compare up to three saved courses. The developer does not collect, retain, sell, or receive your personal information through the extension. The extension contains no analytics, advertising, telemetry, or developer-operated backend.</p>
+      <h2>Information used in your browser</h2>
+      <p>On Udemy course pages, the extension reads the course URL, identifier, title, creation and update dates, length, rating, rating count, total learner count, and relevant page elements. Opening the popup queries the selected tab and asks the Udemy content script for its current course snapshot.</p>
+      <h2>Requests to Udemy</h2>
+      <p>Metadata requests go directly to the Udemy origin you are visiting, using its <code>/api-2.0/courses/</code> endpoint. These normal same-origin browser requests may include existing Udemy session cookies. Udemy receives ordinary network information such as your IP address and the course requested. The extension does not read passwords or extract cookies. Udemy handles its own service data under its privacy policy.</p>
+      <p>If the API is unavailable, matching course metadata already embedded in the page may be used. Creation dates are never inferred from reviews, publication dates, or last-update text.</p>
+      <h2>Storage and sharing</h2>
+      <p>The current course snapshot exists temporarily in memory. When you select “Add to comparison,” the extension saves the course’s title, course URL without tracking parameters or fragments, and available dates, length, rating, rating count, and total learner count in extension-local browser storage. Visiting a saved course updates its available details. The list stays in the browser profile across browser sessions and is not synced or transferred. Course metadata requests go only to Udemy.</p>
+      <p>Support and privacy links open GitHub when chosen. The browse link opens Udemy. Those websites handle visits under their own policies. If you submit a public support issue, share only information you intend to publish; support is separate from extension operation.</p>
+      <h2>Permissions</h2>
+      <p>Website access is limited to <code>https://*.udemy.com/*</code>, enabling course-page operation and access to the selected Udemy tab’s URL. Content scripts run only on matching <code>/course/</code> paths. The <code>storage</code> permission saves and manages your comparison list.</p>
+      <h2>Your controls and contact</h2>
+      <p>Remove a saved course in the popup to delete it from the list. Uninstalling the extension clears its local storage. You can also disable the extension or restrict its site access through your browser’s extension settings.</p>
+      <p>Contact developer Hootan Rocky through <a href="https://github.com/houtan-rocky/chrome-extenstion-udemy-helper/issues">GitHub support</a>.</p>
+      <p>Changes to information handling will be documented with an updated date. This independent extension is not affiliated with or endorsed by Udemy.</p>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Udemy Course Insights is an independent extension.</p>
+      <nav class="site-nav" aria-label="Footer">
+        <a href="./">Overview</a>
+        <a href="docs/">Docs</a>
+        <a href="https://github.com/houtan-rocky/chrome-extenstion-udemy-helper/issues">Support</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

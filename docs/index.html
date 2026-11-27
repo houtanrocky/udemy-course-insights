@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Installation and course comparison guide | Udemy Course Insights</title>
+  <meta name="description" content="Install Udemy Course Insights, find original Udemy course creation dates, save courses for comparison, and troubleshoot missing course details.">
+  <link rel="canonical" href="https://houtan-rocky.github.io/chrome-extenstion-udemy-helper/docs/">
+  <link rel="icon" href="../assets/icon.png" type="image/png">
+  <link rel="stylesheet" href="../styles.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Udemy Course Insights">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Installation and course comparison guide">
+  <meta property="og:description" content="Install the extension, find original course dates, and compare saved Udemy courses.">
+  <meta property="og:url" content="https://houtan-rocky.github.io/chrome-extenstion-udemy-helper/docs/">
+  <meta property="og:image" content="https://houtan-rocky.github.io/chrome-extenstion-udemy-helper/assets/icon.png">
+  <meta property="og:image:alt" content="Udemy Course Insights calendar and play button icon">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Installation and course comparison guide">
+  <meta name="twitter:description" content="Install the extension, find original course dates, and compare saved Udemy courses.">
+  <meta name="twitter:image" content="https://houtan-rocky.github.io/chrome-extenstion-udemy-helper/assets/icon.png">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../"><img src="../assets/icon.png" width="36" height="36" alt="">Udemy Course Insights</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../">Overview</a>
+        <a href="./" aria-current="page">Docs</a>
+        <a href="../privacy-policy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap doc-page">
+    <header class="doc-lead">
+      <h1>Get started with Udemy Course Insights</h1>
+      <p>Find a course’s original creation date, save courses for comparison, and troubleshoot missing details.</p>
+    </header>
+    <article class="document">
+      <section aria-labelledby="install">
+        <h2 id="install">Install the extension</h2>
+        <ol>
+          <li>Open the <a href="https://chromewebstore.google.com/detail/udemy-course-insights/ndcegcfnihfkgknkbhhckenmfdbpfiod">Chrome Web Store listing</a> and select <strong>Add to Chrome</strong>.</li>
+          <li>Open a course landing page on Udemy. Refresh the page if it was already open.</li>
+          <li>Look for <strong>Originally created</strong> below the course’s last-update details, or click the extension icon to open the popup.</li>
+        </ol>
+        <p>The store listing shows the current public release. The comparison controls below are available in version 2.3.1 and can be tried with a local build.</p>
+      </section>
+      <section aria-labelledby="compare">
+        <h2 id="compare">Compare courses</h2>
+        <ol>
+          <li>On a course page or in the popup, select <strong>Add to comparison</strong>. Repeat for up to three courses.</li>
+          <li>Open the extension popup and select <strong>Compare courses</strong> to see the dates, lengths, average ratings, rating counts, and total learners side by side.</li>
+          <li>To replace a course, select <strong>Remove</strong>, then add a different course. To refresh a saved course’s available details, open its course page again.</li>
+        </ol>
+        <p>Your comparison stays in the browser profile where you saved it. See the <a href="../privacy-policy.html">privacy policy</a> for what the extension stores and how to clear it.</p>
+      </section>
+      <section aria-labelledby="troubleshoot">
+        <h2 id="troubleshoot">Troubleshoot missing information</h2>
+        <dl>
+          <dt><strong>The panel hasn’t appeared.</strong></dt>
+          <dd>Open the course landing page and refresh it. On some Udemy layouts, the panel appears near the course title or at the beginning of the main content.</dd>
+          <dt><strong>A value says “Not available.”</strong></dt>
+          <dd>Udemy may omit a field or limit access to course metadata. Select <strong>Try again</strong> when the course panel offers it, or reopen a saved course to refresh its available details.</dd>
+          <dt><strong>The creation date differs from the launch date.</strong></dt>
+          <dd>The extension shows when Udemy’s course record was created. The public launch can take place later, and the last update describes a separate event.</dd>
+        </dl>
+      </section>
+      <section aria-labelledby="local-build">
+        <h2 id="local-build">Build and load the extension locally</h2>
+        <p>For a checkout with the WXT build configuration, install Node.js 22 or later, then run <code>npm ci</code> and the command for your browser.</p>
+        <ul>
+          <li><strong>Chrome 120+</strong>. Run <code>npm run build</code>. In <code>chrome://extensions</code>, enable <strong>Developer mode</strong> and use <strong>Load unpacked</strong> to open <code>.output/chrome-mv3</code>.</li>
+          <li><strong>Edge 120+</strong>. Run <code>npm run build:edge</code>. In <code>edge://extensions</code>, enable <strong>Developer mode</strong> and use <strong>Load unpacked</strong> to open <code>.output/edge-mv3</code>.</li>
+          <li><strong>Firefox 140+</strong>. Run <code>npm run build:firefox</code>. In <code>about:debugging</code>, choose <strong>This Firefox</strong> and <strong>Load Temporary Add-on</strong>, then select <code>.output/firefox-mv3/manifest.json</code>.</li>
+        </ul>
+        <p>Reload the extension and refresh any open course tabs after rebuilding. The publishing guide covers production packages and the Firefox review-source archive.</p>
+      </section>
+      <section aria-labelledby="references">
+        <h2 id="references">Project documents and support</h2>
+        <ul>
+          <li><a href="https://github.com/houtan-rocky/chrome-extenstion-udemy-helper">Source repository and developer README</a></li>
+          <li><a href="https://github.com/houtan-rocky/chrome-extenstion-udemy-helper/blob/master/PUBLISHING.md">Store publishing guide</a></li>
+          <li><a href="https://github.com/houtan-rocky/chrome-extenstion-udemy-helper/blob/master/SOURCE_CODE_REVIEW.md">Firefox source review</a></li>
+          <li><a href="https://github.com/houtan-rocky/chrome-extenstion-udemy-helper/issues">Report a problem or request a feature</a></li>
+        </ul>
+      </section>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Udemy Course Insights is an independent extension.</p>
+      <nav class="site-nav" aria-label="Footer">
+        <a href="../">Overview</a>
+        <a href="../privacy-policy.html">Privacy</a>
+        <a href="https://github.com/houtan-rocky/chrome-extenstion-udemy-helper/issues">Support</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
