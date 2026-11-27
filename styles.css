@@ -47,9 +47,9 @@ figure figcaption { margin-top: .75rem; font-size: .875rem; color: var(--muted);
 .button.primary { color: #241538; background: #c9afff; border-color: #c9afff; }
 .button.primary:hover { color: #241538; background: #e2d3ff; }
 .button.secondary:hover { color: var(--ink); background: #36254d; border-color: #7c66a0; }
-.hero-visual { width: fit-content; max-width: 100%; justify-self: center; text-align: center; }
+.hero-visual { width: min(20.5rem, 100%); justify-self: center; text-align: center; }
 .popup-frame { padding: .75rem; border: 1px solid #9876bd; border-radius: 1.4rem; background: #4b3667; box-shadow: 0 1.8rem 4rem #0d091aad; }
-.popup-frame img { width: min(19rem, 100%); border-radius: .72rem; }
+.popup-frame img { width: 100%; border-radius: .72rem; }
 .feature-section, .resource-section { padding-block: clamp(3rem, 7vw, 6rem); }
 .section-intro { max-width: 36rem; }
 .section-intro > p:last-child, .feature-grid p, .course-copy > p:not(.kicker) { color: var(--muted); }
@@ -91,6 +91,6 @@ figure figcaption { margin-top: .75rem; font-size: .875rem; color: var(--muted);
   .hero-inner, .feature-grid, .resource-list { grid-template-columns: 1fr; }
   .hero-inner { gap: 2.3rem; }
   .hero h1 { font-size: clamp(3rem, 10vw, 4.1rem); }
-  .popup-frame img { width: min(18rem, 100%); }
+  .hero-visual { width: min(19.5rem, 100%); }
   .resource-list a + a { border-inline-start: 0; border-top: 1px solid var(--line); }
 }
