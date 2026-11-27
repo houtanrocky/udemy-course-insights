@@ -3,26 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Privacy policy for Udemy Course Insights: local course metadata processing, direct requests to Udemy, no tracking or persistent storage.">
+  <meta name="description" content="Privacy policy for Udemy Course Insights. Comparison lists stay in local browser storage, and course metadata requests go directly to Udemy.">
   <title>Privacy policy | Udemy Course Insights</title>
   <style>body{font:16px/1.7 system-ui,sans-serif;max-width:760px;margin:48px auto;padding:0 24px;color:#282438;background:#faf9fc}h1{line-height:1.2;letter-spacing:-1px}h2{font-size:21px;margin-top:32px}a{color:#5730a2}a:focus-visible{outline:3px solid #6840c6;outline-offset:4px}.date{color:#6c637a}</style>
 </head>
 <body><main>
   <h1>Privacy policy — Udemy Course Insights</h1>
-  <p class="date">Updated: October 18, 2026. Applies to version 2.2.0 on Chrome, Firefox, and Edge.</p>
-  <p>Udemy Course Insights displays course creation and update dates. The developer does not collect, retain, sell, or receive your personal information through the extension. The extension contains no analytics, advertising, telemetry, or developer-operated backend.</p>
+  <p class="date">Updated November 27, 2026. Applies to version 2.3.1 on Chrome, Firefox, and Edge.</p>
+  <p>Udemy Course Insights displays course creation and update dates and lets you compare up to three saved courses. The developer does not collect, retain, sell, or receive your personal information through the extension. The extension contains no analytics, advertising, telemetry, or developer-operated backend.</p>
   <h2>Information used in your browser</h2>
-  <p>On Udemy course pages, the extension reads the course URL, course identifier, title, creation/update metadata, and relevant page elements. These identify the current course, request its metadata, and position the date panel. The popup queries the selected tab and asks the Udemy content script for its current course snapshot. No browsing history is monitored or retained.</p>
+  <p>On Udemy course pages, the extension reads the course URL, identifier, title, creation and update dates, length, rating, rating count, total learner count, and relevant page elements. Opening the popup queries the selected tab and asks the Udemy content script for its current course snapshot.</p>
   <h2>Requests to Udemy</h2>
   <p>Metadata requests go directly to the Udemy origin you are visiting, using its <code>/api-2.0/courses/</code> endpoint. These normal same-origin browser requests may include existing Udemy session cookies. Udemy receives ordinary network information such as your IP address and the course requested. The extension does not read passwords or extract cookies. Udemy handles its own service data under its privacy policy.</p>
   <p>If the API is unavailable, matching course metadata already embedded in the page may be used. Creation dates are never inferred from reviews, publication dates, or last-update text.</p>
   <h2>Storage and sharing</h2>
-  <p>The current course snapshot exists temporarily in memory. There is no persistent local storage or remote database. No course page content or personal information is sent to the developer, analytics providers, advertisers, or other third parties. Course-data requests go only to Udemy.</p>
+  <p>The current course snapshot exists temporarily in memory. When you select “Add to comparison,” the extension saves the course’s title, course URL without tracking parameters or fragments, and available dates, length, rating, rating count, and total learner count in extension-local browser storage. Visiting a saved course updates its available details. The list stays in the browser profile across browser sessions and is not synced or transferred. Course metadata requests go only to Udemy.</p>
   <p>Support and privacy links open GitHub when chosen. The browse link opens Udemy. Those websites handle visits under their own policies. If you submit a public support issue, share only information you intend to publish; support is separate from extension operation.</p>
   <h2>Permissions</h2>
-  <p>Website access is limited to <code>https://*.udemy.com/*</code>, enabling course-page operation and access to the selected Udemy tab’s URL. Content scripts run only on matching <code>/course/</code> paths. No broad tabs permission, access to other websites, storage, or browsing-history permissions are requested.</p>
+  <p>Website access is limited to <code>https://*.udemy.com/*</code>, enabling course-page operation and access to the selected Udemy tab’s URL. Content scripts run only on matching <code>/course/</code> paths. The <code>storage</code> permission saves and manages your comparison list.</p>
   <h2>Your controls and contact</h2>
-  <p>Disable, restrict site access, or uninstall the extension through your browser’s extension settings. No developer-held extension data needs deletion.</p>
-  <p>Questions: <a href="https://github.com/houtanrocky/chrome-extenstion-udemy-helper/issues">GitHub support</a>. Developer: Hootan Rocky.</p>
+  <p>Remove a saved course in the popup to delete it from the list. Uninstalling the extension clears its local storage. You can also disable the extension or restrict its site access through your browser’s extension settings.</p>
+  <p>Questions: <a href="https://github.com/houtanrocky/udemy-course-insights/issues">GitHub support</a>. Developer: Hootan Rocky.</p>
   <p>Changes to information handling will be documented with an updated date. This independent extension is not affiliated with or endorsed by Udemy.</p>
 </main></body></html>

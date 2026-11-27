@@ -1,10 +1,13 @@
 {
   "name": "udemy-course-insights",
-  "version": "2.2.0",
+  "version": "2.3.1",
   "private": true,
   "engines": {
     "node": ">=22",
-    "browsers": ["Chrome >= 120", "Firefox >= 140"]
+    "browsers": [
+      "Chrome >= 120",
+      "Firefox >= 140"
+    ]
   },
   "scripts": {
     "start": "wxt",

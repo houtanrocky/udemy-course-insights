@@ -1,8 +1,12 @@
-import { MESSAGE, courseSlug, findEmbeddedCourse, fetchCourse, formatDate } from './course-data.mjs';
+import { MESSAGE, courseSlug, findEmbeddedCourse, fetchCourse, formatDate, mergeCourseData, validRating, validCount } from './course-data.mjs';
 import panelStyles from './panel-styles.js';
 import { browser } from 'wxt/browser';
+import brandIcon from '../public/icons/icon.svg?raw';
+import { changeComparison, comparisonCourse, COMPARISON_LIMIT, watchComparison } from './comparison.mjs';
 
 const HOST_ID = 'udemy-course-insights';
+const brandLogo = new DOMParser().parseFromString(brandIcon, 'image/svg+xml').documentElement;
+brandLogo.setAttribute('aria-hidden', 'true');
 
 function accessInterstitial(doc = document) {
   return /^(just a moment|attention required|access denied)/i.test(doc.title.trim()) &&
@@ -53,11 +57,27 @@ function pageIdentity() {
     if (text.length > 2_000_000) continue;
     try {
       const data = findEmbeddedCourse(JSON.parse(text), { id, slug });
-      if (data?.created) { embedded = data; break; }
-      if (data) embedded = data;
+      if (data) embedded = mergeCourseData(data, embedded);
     } catch { /* Ignore malformed or unrelated page data. */ }
   }
   return { slug, id: id || embedded?.id, embedded };
+}
+
+function pageMetrics() {
+  if (!/^\/course\/[^/]+\/?$/.test(location.pathname)) return {};
+  const body = document.body?.innerText || '';
+  const header = body.slice(0, 5000).split(/\n\s*(?:what you[’']ll learn|course content|requirements)\s*(?=\n|$)/i)[0];
+  const text = selector => document.querySelector(selector)?.textContent.trim();
+  const length = text('[data-purpose="video-content-length"]') ||
+    (text('[data-purpose="curriculum-stats"]') || body.slice(0, 22000)).match(/(\d+(?:[.,]\d+)?\s*(?:hours?|h)(?:\s*\d+\s*(?:minutes?|mins?|m))?|\d+\s*(?:minutes?|mins?|m))\s+total length\b/i)?.[1] ||
+    header.match(/(\d+(?:[.,]\d+)?\s+(?:hours?|minutes?))\s+(?:of\s+)?on-demand video\b/i)?.[1];
+  return {
+    length: length?.replace(/\s+/g, ' '),
+    rating: validRating(text('[data-purpose="rating-number"], [class*="star-rating--rating-number"]')) ??
+      validRating(header.match(/(\d(?:[.,]\d+)?)\s+out of 5\b/i)?.[1]),
+    ratingCount: validCount(header.match(/(?:^|[(\s])(\d[\d,.\u00a0\u202f ]*)\s+ratings?\b/i)?.[1]),
+    learners: validCount(header.match(/(?:^|[\s(])(\d[\d,.\u00a0\u202f ]*)\s+(?:students?|learners?)\b/i)?.[1]),
+  };
 }
 
 export function startCourseInsights(context) {
@@ -72,6 +92,79 @@ export function startCourseInsights(context) {
   let lastSlug = null;
   let lastRawId = null;
   let obsoleteId = null;
+  let comparison = null;
+  let comparisonUnavailable = false;
+  let refreshComparison;
+  let lastMetricsRead = 0;
+  let refreshingCourse;
+
+  const stopWatchingComparison = watchComparison(courses => {
+    comparison = courses;
+    comparisonUnavailable = false;
+    refreshComparison?.();
+    syncSavedCourse();
+  }, () => {
+    comparisonUnavailable = true;
+    refreshComparison?.();
+  });
+
+  function syncSavedCourse() {
+    if (!identityKey || identityKey.split(':')[0] !== courseSlug(location.href)) return;
+    const course = comparisonCourse(location.href, state.data);
+    const saved = comparison?.find(item => item.url === course?.url);
+    if (!saved || refreshingCourse === course.url ||
+        Object.keys(course).every(key => course[key] == null || course[key] === '' || course[key] === saved[key])) return;
+    refreshingCourse = course.url;
+    changeComparison('refresh', course).catch(() => {}).finally(() => {
+      if (refreshingCourse === course.url) refreshingCourse = undefined;
+    });
+  }
+
+  function updatePageMetrics(force = false) {
+    if (!state.data || (!force && Date.now() - lastMetricsRead < 1000)) return;
+    lastMetricsRead = Date.now();
+    state.data = mergeCourseData(state.data, pageMetrics());
+    syncSavedCourse();
+  }
+
+  function comparisonAction(course) {
+    const control = document.createElement('div');
+    control.className = 'comparison-action';
+    const button = document.createElement('button');
+    const status = document.createElement('span');
+    status.setAttribute('role', 'status');
+    let saving = false;
+    function refresh() {
+      const saved = comparison?.some(item => item.url === course.url);
+      const full = comparison?.length >= COMPARISON_LIMIT;
+      button.textContent = saved ? 'Added to comparison' : 'Add to comparison';
+      button.setAttribute('aria-disabled', String(saving || !comparison || saved || full));
+      status.textContent = comparisonUnavailable ? 'Comparison is unavailable.' :
+        full && !saved ? 'Comparison is full. Remove a course in the extension popup.' : '';
+    }
+    button.addEventListener('click', async event => {
+      if (!event.isTrusted || button.getAttribute('aria-disabled') === 'true') return;
+      saving = true;
+      refresh();
+      let result;
+      try {
+        const latest = comparisonCourse(location.href, state.data);
+        if (latest?.url === course.url) updatePageMetrics(true);
+        result = await changeComparison('add', latest?.url === course.url ? comparisonCourse(location.href, state.data) : course);
+      } catch {
+        result = 'error';
+      }
+      saving = false;
+      refresh();
+      if (result === 'full') status.textContent = 'Comparison is full. Remove a course in the extension popup.';
+      else if (result !== 'ok') status.textContent = 'Could not save the course. Try again.';
+      else status.textContent = 'Course saved. Open the extension popup to compare.';
+    });
+    refreshComparison = refresh;
+    refresh();
+    control.append(button, status);
+    return control;
+  }
 
   function render() {
     if (!host) {
@@ -83,6 +176,7 @@ export function startCourseInsights(context) {
     }
     const root = host.shadowRoot;
     root.replaceChildren();
+    refreshComparison = null;
     const style = document.createElement('style');
     style.textContent = panelStyles;
     const panel = document.createElement('section');
@@ -92,7 +186,7 @@ export function startCourseInsights(context) {
     panel.setAttribute('aria-busy', String(state.status === 'loading'));
     const eyebrow = document.createElement('div');
     eyebrow.className = 'eyebrow';
-    eyebrow.textContent = '◷  COURSE INSIGHTS';
+    eyebrow.append(brandLogo.cloneNode(true), 'COURSE INSIGHTS');
     const row = document.createElement('div');
     row.className = 'date-row';
     const label = document.createElement('span');
@@ -112,6 +206,8 @@ export function startCourseInsights(context) {
       retry.addEventListener('click', () => load(true));
       panel.append(retry);
     }
+    const course = comparisonCourse(location.href, state.data);
+    if (course) panel.append(comparisonAction(course));
     root.append(style, panel);
     place();
   }
@@ -156,7 +252,7 @@ export function startCourseInsights(context) {
       }
       return;
     }
-    if (key === identityKey && !force) { place(); return; }
+    if (key === identityKey && !force) { place(); updatePageMetrics(); return; }
     if (loading && key === identityKey) return;
     identityKey = key;
     const version = ++generation;
@@ -175,13 +271,19 @@ export function startCourseInsights(context) {
         if (!info.embedded) throw error;
         data = info.embedded;
       }
-      if (!data.created && info.embedded?.created) data = info.embedded;
       if (version !== generation || disposed) return;
       const title = document.querySelector('[data-purpose="lead-title"], h1')?.textContent?.trim();
-      state = { status: data.created ? 'ready' : 'unavailable', data: { ...data, title: data.title || title || 'Udemy course' } };
+      const source = !data.created && info.embedded?.created ? info.embedded.source : data.source;
+      data = mergeCourseData(info.embedded, data);
+      state = { status: data.created ? 'ready' : 'unavailable', data: { ...data, source, title: data.title || title || 'Udemy course' } };
+      updatePageMetrics(true);
     } catch {
       if (version !== generation || disposed) return;
-      state = { status: 'error', data: null };
+      const metrics = pageMetrics();
+      const title = document.querySelector('[data-purpose="lead-title"], h1')?.textContent?.trim();
+      const hasMetrics = Object.values(metrics).some(value => value != null && value !== '');
+      state = { status: 'error', data: hasMetrics ? { ...metrics, title } : null };
+      syncSavedCourse();
     } finally {
       clearTimeout(timeout);
       if (version === generation && !disposed) { loading = false; render(); }
@@ -212,6 +314,7 @@ export function startCourseInsights(context) {
     clearInterval(interval);
     clearTimeout(timer);
     controller?.abort();
+    stopWatchingComparison();
     browser.runtime.onMessage.removeListener(onMessage);
     window.removeEventListener('popstate', schedule);
     window.removeEventListener('pagehide', onPageHide);

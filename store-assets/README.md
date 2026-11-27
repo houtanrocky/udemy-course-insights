@@ -4,10 +4,10 @@ The PNGs are finished upload assets. HTML mockups and drawn fake screenshots hav
 
 | Asset | Dimensions | Purpose |
 | --- | --- | --- |
-| `store-icon.png` | 128 × 128 | Store icon; original clock mark with transparent padding |
+| `store-icon.png` | 128 × 128 | Store icon; calendar/play mark representing a video course's creation date, with transparent padding |
 | `small-promo-tile.png` | 440 × 280 | Required small promotional image |
 | `marquee-promo-tile.png` | 1400 × 560 | Optional marquee promotional image |
-| `screenshot-2.png` | 1280 × 800 | Recommended first image: course panel and popup |
+| `screenshot-2.png` | 1280 × 800 | Recommended first image, showing two courses compared in the popup |
 | `screenshot-1.png` | 1280 × 800 | Course page creation-date panel |
 | `screenshot-3.png` | 1280 × 800 | Light layout and fallback placement |
 
@@ -17,7 +17,7 @@ Promo and screenshot PNGs are opaque, with full-size canvases. SVG sources are i
 
 All extension UI in the screenshots comes from the **actual built extension loaded in Chromium**, using actual Chrome extension messaging. The surrounding page is a visibly labeled demonstration course with sample metadata, served at an intercepted Udemy URL. It is not a live Udemy course or a reconstruction of the extension UI.
 
-Screenshot 2 composites the real page capture with an unscaled capture of the real popup. `raw/popup.png` preserves the original popup. `raw/narrow-layout.png` shows narrow layout verification. `capture-provenance.json` records the version, browser, source, and live capture attempt. Udemy returned timeouts or security verification rather than a course; the latest diagnostic screenshot is retained in `raw/live-attempt.png`.
+Screenshot 2 combines a course page capture with an unscaled capture of the comparison popup after saving two demonstration courses. `raw/popup.png` preserves the popup capture. `raw/narrow-layout.png` shows the panel on a narrow viewport. `capture-provenance.json` records the version, browser, source, and live capture attempt. The live Udemy response was an access verification page.
 
 ## Reproduce
 
@@ -34,13 +34,13 @@ npm run package:store
 
 `npm run screenshots` tries an unmodified live Udemy page first, then captures deterministic demonstration pages. Set `LIVE_COURSE_URL` to try a different publicly accessible course. If available, a live page capture is saved separately to `raw/live-course.png`; dates are never invented for a live page.
 
-`artifacts/extension-store-kit-2.2.0.zip` bundles WXT’s Chrome, Firefox, and Edge ZIPs, Firefox review sources, upload images, listing text, privacy files, and capture provenance. Upload the browser ZIP inside it to the relevant store. See [PUBLISHING.md](../PUBLISHING.md) for store-specific instructions.
+`artifacts/extension-store-kit-2.3.1.zip` bundles WXT’s Chrome, Firefox, and Edge ZIPs, Firefox review sources, upload images, listing text, privacy files, and capture provenance. Upload the browser ZIP inside it to the relevant store. See [PUBLISHING.md](../PUBLISHING.md) for store-specific instructions.
 
 ## Submit
 
 1. Run `npm test`, `npm run verify:assets`, and `npm run package`.
 2. Publish the updated public privacy policy and support documentation from this repository. Check that the public URLs in `listing.json` show the updated files. Local edits are not public until published.
-3. Upload `artifacts/udemy-course-insights-2.2.0-chrome.zip` (also saved as `dist.zip`) to the existing Chrome store item. Firefox and Edge use the browser-specific ZIPs listed in `PUBLISHING.md`.
+3. Upload `artifacts/udemy-course-insights-2.3.1-chrome.zip` (also saved as `dist.zip`) to the existing Chrome store item. Firefox and Edge use the browser-specific ZIPs listed in `PUBLISHING.md`.
 4. Copy the name, summary, and detailed description into the dashboard. Use the available learning/education category and English as the language. Set website, support, and privacy URLs from `listing.json`.
 5. Upload the icon, small promo, optional marquee, and the three screenshots in the order above. The demonstration disclosure is included in the description.
 6. Complete the privacy answers using [PRIVACY_PRACTICES.md](../PRIVACY_PRACTICES.md). No broad tabs permission or remote code is used. Review any dashboard certifications before selecting them.

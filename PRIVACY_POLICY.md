@@ -1,12 +1,12 @@
 # Privacy policy — Udemy Course Insights
 
-Updated: October 18, 2026. Applies to version 2.2.0 on Chrome, Firefox, and Edge.
+Updated November 27, 2026. Applies to version 2.3.1 on Chrome, Firefox, and Edge.
 
-Udemy Course Insights displays course creation and update dates. The developer does not collect, retain, sell, or receive your personal information through the extension. The extension contains no analytics, advertising, telemetry, or developer-operated backend.
+Udemy Course Insights displays course creation and update dates and lets you compare up to three saved courses. The developer does not collect, retain, sell, or receive your personal information through the extension. The extension contains no analytics, advertising, telemetry, or developer-operated backend.
 
 ## Information used in your browser
 
-On Udemy course pages, the extension reads the course URL, course identifier, title, creation/update metadata, and relevant page elements. It uses these to find the current course, request its metadata, and position the creation-date panel. Opening the popup queries the selected tab and asks the Udemy content script for its current course snapshot. It does not monitor or retain your browsing history.
+On Udemy course pages, the extension reads the course URL, identifier, title, creation and update dates, length, rating, rating count, total learner count, and relevant page elements. Opening the popup queries the selected tab and asks the Udemy content script for its current course snapshot.
 
 ## Requests to Udemy
 
@@ -16,18 +16,18 @@ If the API is unavailable, the extension may use matching course metadata alread
 
 ## Storage and sharing
 
-The current course snapshot exists temporarily in memory. There is no persistent local storage or remote database. The extension sends no course page content or personal information to the developer, analytics providers, advertisers, or other third parties. Its network requests for course data go only to Udemy.
+The current course snapshot exists temporarily in memory. When you select “Add to comparison,” the extension saves the course’s title, course URL without tracking parameters or fragments, and available dates, length, rating, rating count, and total learner count in extension-local browser storage. Visiting a saved course updates its available details. The list stays in the browser profile across browser sessions and is not synced or transferred. Course metadata requests go only to Udemy.
 
 Support and privacy links open GitHub when you choose them. The browse link opens Udemy. Those websites handle visits under their own policies. If you submit an issue, only share information you intend to make public; support issues are separate from extension operation.
 
 ## Permissions
 
-Website access is limited to `https://*.udemy.com/*`, enabling course-page operation and access to the selected Udemy tab’s URL. Content scripts run only on matching `/course/` paths. The extension does not request the broad `tabs` permission, access to other websites, storage, or browsing-history permissions.
+Website access is limited to `https://*.udemy.com/*`, enabling course-page operation and access to the selected Udemy tab’s URL. Content scripts run only on matching `/course/` paths. The `storage` permission saves and manages your comparison list.
 
 ## Your controls and contact
 
-Disable, restrict site access, or uninstall the extension through your browser’s extension settings. No developer-held extension data needs deletion.
+Remove a saved course in the popup to delete it from the list. Uninstalling the extension clears its local storage. You can also disable the extension or restrict its site access through your browser’s extension settings.
 
-Questions: [GitHub support](https://github.com/houtanrocky/chrome-extenstion-udemy-helper/issues). Developer: Hootan Rocky.
+Questions: [GitHub support](https://github.com/houtanrocky/udemy-course-insights/issues). Developer: Hootan Rocky.
 
 Changes to information handling will be documented here with an updated date. This independent extension is not affiliated with or endorsed by Udemy.

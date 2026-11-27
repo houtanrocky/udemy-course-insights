@@ -1,8 +1,8 @@
 export const extension = {
   name: 'Udemy Course Insights',
-  description: 'See the original Udemy course creation date alongside its last update. Compare course age before choosing what to learn.',
+  description: 'Compare up to three Udemy courses by creation date, last update, length, rating, rating count, and total learners.',
   author: 'Hootan Rocky',
-  homepage: 'https://github.com/houtanrocky/chrome-extenstion-udemy-helper',
+  homepage: 'https://github.com/houtanrocky/udemy-course-insights',
   hosts: ['https://*.udemy.com/*'],
   matches: ['https://*.udemy.com/course/*'],
   firefoxId: 'udemy-course-insights@houtanrocky',

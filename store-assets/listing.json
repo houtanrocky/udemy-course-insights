@@ -1,23 +1,23 @@
 {
   "name": "Udemy Course Insights",
-  "version": "2.2.0",
+  "version": "2.3.1",
   "stores": ["Chrome Web Store", "Firefox Add-ons", "Microsoft Edge Add-ons"],
-  "summary": "See the original Udemy course creation date alongside its last update. Compare course age before choosing what to learn.",
+  "summary": "Compare up to three Udemy courses by creation date, last update, length, rating, rating count, and total learners.",
   "language": "English",
   "categorySuggestion": "Education, or the closest learning/productivity category available in the dashboard",
-  "website": "https://github.com/houtanrocky/chrome-extenstion-udemy-helper",
-  "support": "https://github.com/houtanrocky/chrome-extenstion-udemy-helper/issues",
-  "privacyPolicy": "https://github.com/houtanrocky/chrome-extenstion-udemy-helper/blob/master/PRIVACY_POLICY.md",
-  "singlePurpose": "Display the creation date reported in Udemy course metadata alongside its last update, directly on course pages and in a popup, to help learners understand course age.",
+  "website": "https://github.com/houtanrocky/udemy-course-insights",
+  "support": "https://github.com/houtanrocky/udemy-course-insights/issues",
+  "privacyPolicy": "https://github.com/houtanrocky/udemy-course-insights/blob/master/PRIVACY_POLICY.md",
+  "singlePurpose": "Help learners evaluate Udemy courses by showing course creation and update dates and comparing up to three saved courses by date, length, rating, rating count, and total learners.",
   "detailedDescriptionFile": "CHROME_STORE_DESCRIPTION.md",
   "screenshots": [
-    { "file": "screenshot-2.png", "caption": "Compare the original creation date and last update in the course panel and popup." },
+    { "file": "screenshot-2.png", "caption": "Compare course dates, length, rating, number of ratings, and total learners." },
     { "file": "screenshot-1.png", "caption": "See when the course was originally created, below the last-update details." },
     { "file": "screenshot-3.png", "caption": "A readable panel with fallback placement when course page elements change." }
   ],
   "icon": "store-icon.png",
   "smallPromo": "small-promo-tile.png",
   "marqueePromo": "marquee-promo-tile.png",
-  "releaseNotes": "Migrated to WXT with dedicated Chrome, Firefox, and Edge packages. Preserves the creation-date panel, popup, retry actions, accessibility, and minimal permissions. Adds tests in real Firefox and Chromium and a source archive for Firefox review.",
-  "captureDisclosure": "The screenshots show the actual packaged extension in Chromium on a labeled demonstration course with sample metadata. Screenshot 2 combines real page and popup captures. Live Udemy returned timeouts or security verification during capture."
+  "releaseNotes": "Fixed missing course lengths. Compare average ratings, number of ratings, and total learners. Revisiting a saved course refreshes its available details.",
+  "captureDisclosure": "The screenshots show the built extension in Chromium on labeled demonstration courses with sample metadata. Screenshot 2 combines real page and comparison popup captures. Live Udemy returned timeouts or security verification during capture."
 }

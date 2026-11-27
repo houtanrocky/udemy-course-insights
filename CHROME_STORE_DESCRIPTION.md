@@ -6,28 +6,24 @@ Udemy Course Insights
 
 ## Summary (matches manifest)
 
-See the original Udemy course creation date alongside its last update. Compare course age before choosing what to learn.
+Compare up to three Udemy courses by creation date, last update, length, rating, rating count, and total learners.
 
 ## Detailed description — paste the text below
 
-Find the original creation date of a Udemy course before you choose what to learn. Udemy Course Insights adds an “Originally created” panel near the course’s last-update information, so you can understand course age at a glance.
-
-A recent update and a recent creation date mean different things. Use both dates as context when comparing courses, then check the curriculum and reviews to judge whether the material fits your goals.
+Choosing between Udemy courses? Save up to three and compare their original creation dates, last updates, lengths, average ratings, number of ratings, and total learners side by side. Udemy Course Insights also adds an “Originally created” panel near the last-update information on each course page.
 
 WHAT YOU GET
 
 • Original course creation date directly on the course page.
-• A simple popup with the course title, creation date, and last update.
-• A distinct, readable panel that stays separate from the course title.
-• Automatic placement with fallbacks when page elements change.
-• Clear loading and unavailable states, with a retry button.
-• No setup, subscription, or extra account.
+• A side-by-side comparison for up to three courses in the extension popup.
+• Course links and a remove button for each saved course.
+• A list saved in your browser. No extra account or subscription required.
 
 HOW TO USE
 
 1. Install the extension and open a course page on Udemy.
-2. Look for “Originally created” near the last-update details.
-3. Click the extension icon to compare both dates in the popup.
+2. Select “Add to comparison” in the course panel or extension popup. Repeat for each course you want to compare.
+3. Open the extension popup and select “Compare courses.” Remove a course any time to make room for another.
 
 If the course page was already open when you installed the extension, refresh it once.
 
@@ -35,18 +31,18 @@ WHAT THE DATE MEANS
 
 The extension displays the creation date reported in Udemy’s course metadata. This can differ from the date the course first became publicly available. A course’s age alone does not tell you whether its content is outdated.
 
-Some pages or API requests may not expose the creation date. In that case, the extension says “Not available”; it never substitutes the last update or publication date. Availability can depend on Udemy’s site and access restrictions.
+Values Udemy does not provide appear as “Not available.” Revisiting a saved course refreshes its available details. The creation date is taken from creation metadata.
 
 PRIVACY
 
-No analytics, advertising, tracking, or persistent storage. Course metadata requests go directly from your browser to Udemy. The extension only has website access to Udemy domains and does not request permission to read all your browser tabs.
+The comparison list stays in extension-local browser storage. Course metadata requests go directly from your browser to Udemy. Website access is limited to Udemy domains. The extension contains no analytics or ads.
 
 SUPPORT
 
 Report a problem or suggest an improvement:
-https://github.com/houtanrocky/chrome-extenstion-udemy-helper/issues
+https://github.com/houtanrocky/udemy-course-insights/issues
 
-This is an independent extension, not affiliated with or endorsed by Udemy. Listing screenshots show the running extension on a labeled demonstration course with sample dates.
+This independent extension is not affiliated with or endorsed by Udemy. Listing screenshots show the running extension on labeled demonstration courses with sample metadata.
 
 ## Additional dashboard fields
 

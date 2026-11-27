@@ -9,6 +9,6 @@ async function main() {
   for (const size of [16, 32, 48, 128]) {
     await sharp(Buffer.from(icon)).resize(size, size).png().toFile(path.join(__dirname, `public/icons/icon${size}.png`));
   }
-  console.log('Generated original clock mark at 16, 32, 48 and 128px.');
+  console.log('Generated course-date calendar/play mark at 16, 32, 48 and 128px.');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

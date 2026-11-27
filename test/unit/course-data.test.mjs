@@ -40,8 +40,28 @@ test('fetch is same-origin, requests only course fields and prefers numeric ID',
   } });
   assert.equal(called.url.origin, 'https://business.udemy.com');
   assert.equal(called.url.pathname, '/api-2.0/courses/12/');
-  assert.equal(called.url.searchParams.get('fields[course]'), 'created,last_update_date,title');
+  assert.equal(called.url.searchParams.get('fields[course]'), 'created,last_update_date,title,content_info,content_info_short,content_length_min,avg_rating,rating,num_reviews,num_subscribers');
   assert.equal(called.options.credentials, 'same-origin');
+  assert.equal(result.created, '2020-04-16');
+});
+
+test('normalizes structured duration, rating, rating count and enrollment independently', () => {
+  const data = normalizeCourse({
+    timeRequired: 'PT71H10M', aggregateRating: { ratingValue: '4.7', ratingCount: '234,277', reviewCount: 12000 },
+    num_subscribers: '1,044,544',
+  });
+  assert.deepEqual([data.length, data.rating, data.ratingCount, data.learners], ['71h 10m', 4.7, 234277, 1044544]);
+});
+
+test('retries the original metadata fields if the expanded projection is rejected', async () => {
+  const queries = [];
+  const result = await fetchCourse({ origin: 'https://www.udemy.com', slug: 'example', fetcher: async url => {
+    queries.push(new URL(url).searchParams.get('fields[course]'));
+    if (queries.length === 1) return { ok: false, status: 400 };
+    return { ok: true, json: async () => ({ created: '2020-04-16' }) };
+  } });
+  assert.match(queries[0], /content_length_min/);
+  assert.equal(queries[1], 'created,last_update_date,title');
   assert.equal(result.created, '2020-04-16');
 });
 

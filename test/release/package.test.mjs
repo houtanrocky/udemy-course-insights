@@ -29,7 +29,7 @@ for (const target of ['chrome', 'firefox', 'edge']) {
     const files = await outputFiles(path.join(root, `.output/${target}-mv3`));
     assert.deepEqual(Object.keys(archives[target]).sort(), Object.keys(files).sort());
     for (const [name, data] of Object.entries(files)) assert.deepEqual(Buffer.from(archives[target][name]), data, name);
-    for (const name of Object.keys(files)) assert.ok(!/\.env|\.map$|test\/|README|background|store-assets|node_modules|\.wxt\//i.test(name), name);
+    for (const name of Object.keys(files)) assert.ok(!/\.env|\.map$|test\/|README|store-assets|node_modules|\.wxt\//i.test(name), name);
   });
 
   test(`${target}: production permissions and entrypoints preserve the single purpose`, () => {
@@ -37,14 +37,14 @@ for (const target of ['chrome', 'firefox', 'edge']) {
     assert.equal(manifest.version, pkg.version);
     assert.equal(manifest.name, extension.name);
     assert.equal(manifest.manifest_version, 3);
-    assert.equal(manifest.background, undefined);
-    assert.deepEqual(manifest.permissions || [], []);
+    assert.deepEqual(manifest.background, target === 'firefox' ? { scripts: ['background.js'] } : { service_worker: 'background.js' });
+    assert.deepEqual(manifest.permissions, ['storage']);
     assert.deepEqual(manifest.host_permissions, extension.hosts);
     assert.equal(manifest.action.default_popup, 'popup.html');
     assert.deepEqual(manifest.content_scripts.flatMap(script => script.matches), extension.matches);
     assert.ok(manifest.content_scripts.every(script => script.run_at === 'document_end'));
     const archive = archives[target];
-    const paths = [...Object.values(manifest.icons), manifest.action.default_popup, ...manifest.content_scripts.flatMap(script => [...script.js, ...(script.css || [])])];
+    const paths = [...Object.values(manifest.icons), 'background.js', manifest.action.default_popup, ...manifest.content_scripts.flatMap(script => [...script.js, ...(script.css || [])])];
     const html = strFromU8(archive[manifest.action.default_popup]);
     for (const match of html.matchAll(/(?:src|href)=["']([^"']+)/g)) paths.push(match[1].replace(/^\//, ''));
     for (const name of paths) assert.ok(archive[name]?.length > 0, name);
@@ -74,7 +74,7 @@ test('Firefox and Edge ship exactly the same application JS and CSS verified in 
 
 test('Firefox source archive contains rebuild inputs and no local or unrelated files', () => {
   const files = archives.sources;
-  for (const name of ['package.json', 'package-lock.json', 'wxt.config.mjs', 'config/extension.mjs', 'jsconfig.json', 'entrypoints/course.content.js', 'entrypoints/popup/index.html', 'entrypoints/popup/main.jsx', 'src/content.js', 'src/App.jsx', 'SOURCE_CODE_REVIEW.md']) assert.ok(files[name]?.length > 0, name);
+  for (const name of ['package.json', 'package-lock.json', 'wxt.config.mjs', 'config/extension.mjs', 'jsconfig.json', 'entrypoints/course.content.js', 'entrypoints/background.js', 'entrypoints/popup/index.html', 'entrypoints/popup/main.jsx', 'src/content.js', 'src/App.jsx', 'src/comparison.mjs', 'SOURCE_CODE_REVIEW.md']) assert.ok(files[name]?.length > 0, name);
   for (const name of Object.keys(files)) {
     assert.ok(!/(^|\/)\.|node_modules|^artifacts\/|^dist|store-assets|^test\/|\.zip$/i.test(name), name);
     assert.ok(!name.includes('..'));

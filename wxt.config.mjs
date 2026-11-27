@@ -11,6 +11,7 @@ export default defineConfig({
     author: extension.author,
     homepage_url: extension.homepage,
     host_permissions: extension.hosts,
+    permissions: ['storage'],
     action: { default_title: extension.name },
     icons: Object.fromEntries([16, 32, 48, 128].map(size => [size, `icons/icon${size}.png`])),
     ...(browser === 'firefox' ? {

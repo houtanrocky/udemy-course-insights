@@ -1,15 +1,51 @@
 import React, { useEffect, useState } from 'react';
 import { browser } from 'wxt/browser';
 import { MESSAGE, courseSlug, formatDate } from './course-data.mjs';
+import { changeComparison, comparisonCourse, COMPARISON_LIMIT, watchComparison } from './comparison.mjs';
 import './popup.css';
 
-const SUPPORT = 'https://github.com/houtanrocky/chrome-extenstion-udemy-helper/issues';
-const POLICY = 'https://github.com/houtanrocky/chrome-extenstion-udemy-helper/blob/master/PRIVACY_POLICY.md';
+const SUPPORT = 'https://github.com/houtanrocky/udemy-course-insights/issues';
+const POLICY = 'https://github.com/houtanrocky/udemy-course-insights/blob/master/PRIVACY_POLICY.md';
+const countFormat = new Intl.NumberFormat('en-US');
+const ratingFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const displayCount = value => value == null ? 'Not available' : countFormat.format(value);
+
+function Comparison({ courses, onRemove, saving }) {
+  return <section className="insight comparison" aria-labelledby="comparison-title">
+    <h1 id="comparison-title">Compare courses</h1>
+    {courses?.length ? <table>
+      <thead><tr>
+        <td/>
+        {courses.map(course => <th key={course.url} scope="col">
+          <a href={course.url} target="_blank" rel="noreferrer">{course.title}</a>
+        </th>)}
+      </tr></thead>
+      <tbody>
+        <tr><th scope="row">Created</th>{courses.map(course => <td key={course.url}>{formatDate(course.created, 'en-US', 'short')}</td>)}</tr>
+        <tr><th scope="row">Last updated</th>{courses.map(course => <td key={course.url}>{formatDate(course.updated, 'en-US', 'short')}</td>)}</tr>
+        <tr><th scope="row">Length</th>{courses.map(course => <td key={course.url}>{course.length || 'Not available'}</td>)}</tr>
+        <tr><th scope="row">Rating</th>{courses.map(course => <td key={course.url}>{course.rating == null ? 'Not available' : `${ratingFormat.format(course.rating)} / 5`}</td>)}</tr>
+        <tr><th scope="row">Ratings</th>{courses.map(course => <td key={course.url}>{displayCount(course.ratingCount)}</td>)}</tr>
+        <tr><th scope="row">Total learners</th>{courses.map(course => <td key={course.url}>{displayCount(course.learners)}</td>)}</tr>
+        <tr><th scope="row">Manage</th>{courses.map(course => <td key={course.url}>
+          <button type="button" className="text-button" aria-label={`Remove ${course.title}`} aria-disabled={saving} onClick={() => onRemove(course)}>Remove</button>
+        </td>)}</tr>
+      </tbody>
+    </table> : courses && <p>Open a Udemy course and select “Add to comparison” to save it here.</p>}
+    {courses?.length > 0 && courses.length < COMPARISON_LIMIT && <p className="comparison-hint">Add up to {COMPARISON_LIMIT} courses from their Udemy pages.</p>}
+  </section>;
+}
 
 export function App() {
   const [state, setState] = useState({ status: 'loading', data: null });
   const [attempt, setAttempt] = useState(0);
   const [tabId, setTabId] = useState(null);
+  const [courses, setCourses] = useState(null);
+  const [showComparison, setShowComparison] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [comparisonStatus, setComparisonStatus] = useState('');
+
+  useEffect(() => watchComparison(setCourses, () => setComparisonStatus('Comparison is unavailable.')), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -29,7 +65,7 @@ export function App() {
           setState({ status: 'error', data: null });
           return;
         }
-        setState(result);
+        setState({ ...result, url: tab.url });
         if (result.status === 'loading') timer = setTimeout(() => read(), 300);
       } catch {
         if (!cancelled) setState({ status: 'disconnected', data: null });
@@ -41,11 +77,36 @@ export function App() {
 
   const data = state.data;
   const hasData = state.status === 'ready' || state.status === 'unavailable';
+  const currentCourse = comparisonCourse(state.url, data);
+  const added = courses?.some(course => course.url === currentCourse?.url);
+  const full = courses?.length >= COMPARISON_LIMIT;
+
+  async function editComparison(action, course) {
+    if (saving) return;
+    setSaving(true);
+    setComparisonStatus('');
+    try {
+      const result = await changeComparison(action, course);
+      if (result === 'full') setComparisonStatus('Comparison is full. Remove a course to add another.');
+      else if (result !== 'ok') setComparisonStatus('Could not update the comparison. Try again.');
+      else setComparisonStatus(action === 'add' ? 'Course saved.' : 'Course removed.');
+    } catch {
+      setComparisonStatus('Could not update the comparison. Try again.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return <main className="popup">
     <header className="brand">
-      <div className="brand-icon" aria-hidden="true">◷</div>
+      <img className="brand-icon" src="/icons/icon.svg" width="38" height="38" alt="" aria-hidden="true"/>
       <div><div className="brand-name">Udemy Course Insights</div><div className="brand-subtitle">A little more context. A better course choice.</div></div>
     </header>
+    <nav className="popup-nav" aria-label="Extension views">
+      <button className="text-button" type="button" aria-current={!showComparison ? 'page' : undefined} onClick={() => setShowComparison(false)}>Course details</button>
+      <button className="text-button" type="button" aria-current={showComparison ? 'page' : undefined} onClick={() => setShowComparison(true)}>Compare courses{courses?.length > 0 ? ` (${courses.length})` : ''}</button>
+    </nav>
+    {showComparison ? <Comparison courses={courses} saving={saving} onRemove={course => editComparison('remove', course)}/> : <>
     <div className="intro"><span className="eyebrow">LOOK BEYOND THE LAST UPDATE</span><h1>When did it all begin?</h1><p>See the course’s original creation date alongside its latest update.</p></div>
     <section className="insight" aria-live="polite" aria-busy={state.status === 'loading'}>
       {state.status === 'loading' && <div className="state"><span className="loading-dot" aria-hidden="true"/><h2>Finding the course dates…</h2><p>Checking metadata from Udemy.</p></div>}
@@ -61,8 +122,13 @@ export function App() {
       {state.status === 'disconnected' && <button className="button" onClick={async () => {
         try { await browser.tabs.reload(tabId); window.close(); } catch { setState({ status: 'error', data: null }); }
       }}>Refresh course page</button>}
+      {currentCourse && <button type="button" className="button secondary" aria-disabled={saving || !courses || added || full}
+        onClick={() => { if (courses && !added && !full) editComparison('add', currentCourse); }}>{added ? 'Added to comparison' : 'Add to comparison'}</button>}
+      {currentCourse && full && !added && <p className="unavailable">Comparison is full. Remove a course in Compare courses.</p>}
     </section>
     <aside className="context"><span aria-hidden="true">ⓘ</span><p>A course’s age is one useful signal. Check its curriculum and reviews for content quality.</p></aside>
+    </>}
+    <p className="comparison-status" role="status">{comparisonStatus}</p>
     <footer><span>No tracking. No account needed.</span><nav aria-label="Help"><a href={SUPPORT} target="_blank" rel="noreferrer">Support</a><a href={POLICY} target="_blank" rel="noreferrer">Privacy</a></nav></footer>
   </main>;
 }

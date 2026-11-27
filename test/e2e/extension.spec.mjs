@@ -15,12 +15,14 @@ test('installs with minimal permissions and displays the creation date below las
   const requests = await fixtureRoutes(extension.context);
   await page.goto(COURSE_URL);
   await ready();
-  expect(extension.manifest.permissions || []).toEqual([]);
+  expect(extension.manifest.permissions).toEqual(['storage']);
   await expect(page.locator('h1')).toHaveText(COURSE.title);
   expect(await page.locator('[data-purpose="course-meta-info"]').evaluate(node => node.nextElementSibling.id)).toBe('udemy-course-insights');
   await expect(panel()).toContainText('Originally created');
   await expect(panel()).toContainText('Udemy API');
   await expect(panel().locator('time')).toHaveAttribute('datetime', COURSE.created);
+  await panel().getByRole('button', { name: 'Add to comparison' }).click();
+  await expect(panel().getByRole('button', { name: 'Added to comparison' })).toBeDisabled();
   expect(requests).toHaveLength(1);
 });
 
@@ -98,7 +100,7 @@ for (const [name, data] of [['missing', { last_update_date: '2026-09-12' }], ['i
     await page.goto(COURSE_URL);
     await expect(panel().locator('time')).toHaveText('Not available');
     await expect(panel()).toContainText('not used as a substitute');
-    await expect(panel().getByRole('button')).toHaveText('Try again');
+    await expect(panel().getByRole('button', { name: 'Try again' })).toBeVisible();
   });
 }
 
@@ -158,7 +160,75 @@ test('popup uses the page snapshot without a second API request; both UIs pass a
   const pageAudit = await new AxeBuilder({ page }).include('#udemy-course-insights').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(pageAudit.violations).toEqual([]);
   await popup.keyboard.press('Tab');
-  expect(await popup.evaluate(() => document.activeElement.tagName)).toBe('A');
+  await expect(popup.getByRole('button', { name: 'Course details' })).toBeFocused();
+});
+
+test('compares saved courses across tabs, reaches the limit, and frees a slot after removal', { tag: '@popup' }, async () => {
+  const requests = await fixtureRoutes(extension.context, {
+    data: { ...COURSE, content_length_min: 720, avg_rating: 4.7, num_reviews: 234277, num_subscribers: 1044544 },
+    projectFields: true,
+  });
+  await page.goto(`${COURSE_URL}?ref=demo`);
+  await panel().getByRole('button', { name: 'Add to comparison' }).click();
+  await expect(panel().getByRole('button', { name: 'Added to comparison' })).toBeDisabled();
+  await page.reload();
+  await expect(panel().getByRole('button', { name: 'Added to comparison' })).toBeDisabled();
+
+  const others = await Promise.all(['second', 'third', 'fourth'].map(async word => {
+    const tab = await extension.context.newPage();
+    await tab.goto(`https://www.udemy.com/course/${word}-course/`);
+    return tab.locator('#udemy-course-insights');
+  }));
+  const addButtons = others.map(item => item.getByRole('button', { name: 'Add to comparison', exact: true }));
+  await Promise.all(addButtons.map(button => expect(button).toBeEnabled()));
+  await Promise.all(addButtons.map(button => button.press('Enter')));
+  await expect.poll(async () => (await Promise.all(others.map(item => item.getByRole('button', { name: 'Added to comparison' }).count()))).reduce((sum, count) => sum + count, 0)).toBe(2);
+  await expect.poll(async () => (await Promise.all(others.map(item => item.getByText('Comparison is full.', { exact: false }).isVisible()))).filter(Boolean).length).toBe(1);
+
+  await page.goto('about:blank');
+  const popup = await openPopup(extension, page);
+  await popup.getByRole('button', { name: 'Compare courses (3)', exact: true }).click();
+  const comparison = popup.getByRole('table');
+  await expect(comparison.getByRole('columnheader')).toHaveCount(3);
+  const original = comparison.getByRole('link').first();
+  await expect(original).toHaveAttribute('href', COURSE_URL);
+  await expect(comparison.getByRole('row', { name: /Created/ })).toContainText('Apr 16, 2020');
+  await expect(comparison.getByRole('row', { name: /Last updated/ })).toContainText('Sep 12, 2026');
+  await expect(comparison.getByRole('row', { name: /Length/ })).toContainText('12h');
+  await expect(comparison.getByRole('row', { name: /^Rating / })).toContainText('4.7 / 5');
+  await expect(comparison.getByRole('row', { name: /^Ratings / })).toContainText('234,277');
+  await expect(comparison.getByRole('row', { name: /Total learners/ })).toContainText('1,044,544');
+  expect(await popup.locator('main').evaluate(node => node.scrollWidth <= innerWidth)).toBe(true);
+  const audit = await new AxeBuilder({ page: popup }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(audit.violations).toEqual([]);
+  await comparison.getByRole('button', { name: /^Remove/ }).first().click();
+  await expect(comparison.getByRole('columnheader')).toHaveCount(2);
+  await expect(comparison.getByRole('link').first()).not.toHaveAttribute('href', COURSE_URL);
+  await expect.poll(async () => (await Promise.all(addButtons.map(button => button.isEnabled({ timeout: 200 }).catch(() => false)))).filter(Boolean).length).toBe(1);
+  expect(requests).toHaveLength(5);
+});
+
+test('revisiting a saved course fills missing metrics from the course page when metadata is blocked', { tag: '@popup' }, async () => {
+  await page.goto('about:blank');
+  const popup = await openPopup(extension, page);
+  await popup.evaluate(async saved => chrome.storage.local.set({ comparisonCourses: [saved] }), {
+    url: COURSE_URL, title: COURSE.title, created: COURSE.created, updated: COURSE.last_update_date, length: '',
+  });
+  await popup.getByRole('button', { name: 'Compare courses (1)', exact: true }).click();
+  await expect(popup.getByRole('row', { name: /Length/ })).toContainText('Not available');
+
+  const html = courseHTML()
+    .replace('4.7 ★★★★★', 'Rating: 4.7 out of 5 4.7</strong><span>(234,277 ratings)</span><strong>')
+    .replace('<p class="creator">', '<p>1,044,544 students</p><p class="creator">')
+    .replace('</main>', '<h2>Course content</h2><div>21 sections • 332 lectures • 71h&nbsp;10m total length</div></main>');
+  await fixtureRoutes(extension.context, { html, status: 403 });
+  await page.goto(COURSE_URL);
+  await expect(panel().getByRole('button', { name: 'Added to comparison' })).toBeVisible();
+  await expect(popup.getByRole('row', { name: /Length/ })).toContainText('71h 10m');
+  await expect(popup.getByRole('row', { name: /^Ratings / })).toContainText('234,277');
+  await expect(popup.getByRole('row', { name: /^Rating / })).toContainText('4.7 / 5');
+  await expect(popup.getByRole('row', { name: /Total learners/ })).toContainText('1,044,544');
+  await expect(popup.getByRole('row', { name: /^Created / })).toContainText('Apr 16, 2020');
 });
 
 test('popup offers onboarding on other sites; no content script or API requests', { tag: '@popup' }, async () => {

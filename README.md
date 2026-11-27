@@ -10,7 +10,8 @@ See the original creation date of a Udemy course alongside its latest update. Th
 - A compact, accessible popup sharing the page’s metadata snapshot.
 - Loading, unavailable, retry, timeout, and navigation handling. Publication and review dates are never substituted for creation dates.
 - Isolated panel styles and lifecycle cleanup when WXT reloads the content script.
-- Udemy-only website access in production. No broad tabs permission, analytics, persistent storage, account, or background worker.
+- Save up to three Udemy courses from the course panel or popup. In **Compare courses**, see creation dates, last updates, course lengths, average ratings, number of ratings, and total learners side by side. Opening a saved course refreshes its available details.
+- Udemy-only website access in production. The comparison list stays in extension-local browser storage.
 
 Udemy must expose its course-record creation date for it to be displayed. That date may differ from its public launch date. Course age is context, not a measure of content quality.
 
@@ -77,12 +78,12 @@ npm run package:store
 
 WXT creates browser archives and a Firefox review source archive in `.output/`; `npm run package` collects them in `artifacts/`:
 
-- `udemy-course-insights-2.2.0-chrome.zip`
-- `udemy-course-insights-2.2.0-firefox.zip`
-- `udemy-course-insights-2.2.0-edge.zip`
-- `udemy-course-insights-2.2.0-sources.zip`
+- `udemy-course-insights-2.3.1-chrome.zip`
+- `udemy-course-insights-2.3.1-firefox.zip`
+- `udemy-course-insights-2.3.1-edge.zip`
+- `udemy-course-insights-2.3.1-sources.zip`
 
-`dist.zip` remains a copy of the Chrome archive for existing publishing workflows. `extension-store-kit-2.2.0.zip` bundles the release packages, review sources, images, listing copy, and privacy documents. See [publishing instructions](PUBLISHING.md).
+`dist.zip` remains a copy of the Chrome archive for existing publishing workflows. `extension-store-kit-2.3.1.zip` bundles the release packages, review sources, images, listing copy, and privacy documents. See [publishing instructions](PUBLISHING.md).
 
 The source archive uses an explicit allowlist, excluding local environment files, screenshots, editor settings, test output, and unrelated files. `verify:sources` installs and rebuilds that archive in a fresh temporary directory, then compares every Firefox output file with the original build.
 
@@ -90,6 +91,6 @@ Screenshots capture the actual packaged extension on a visibly labeled demonstra
 
 ## Privacy and support
 
-Metadata requests go directly to the current Udemy origin using normal same-origin credentials. No developer server, tracking, or persistent storage is used. Read the [privacy policy](PRIVACY_POLICY.md).
+Metadata requests go directly to the current Udemy origin using normal same-origin credentials. The browser stores only courses you add to the comparison, and you can remove them in the popup. See the [privacy policy](PRIVACY_POLICY.md).
 
-[Report an issue](https://github.com/houtanrocky/chrome-extenstion-udemy-helper/issues) · Created by Hootan Rocky. Independent project; not affiliated with or endorsed by Udemy.
+[Report an issue](https://github.com/houtanrocky/udemy-course-insights/issues) · Created by Hootan Rocky. Independent project; not affiliated with or endorsed by Udemy.
